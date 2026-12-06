@@ -9,10 +9,11 @@ use App\Services\TaskService;
 
 class TaskController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, Task $tasks)
     {
         // $tasks = Task::all();
 
+        // Gate::authorize('view', $tasks);
 
         if ($request->user()->role === 'admin') {
             $tasks = \App\Models\Task::all();

@@ -1,0 +1,55 @@
+# Git history: not needed to run the app, and large
+.git
+
+# Your local environment file: contains secrets, so it is passed in at runtime instead
+.env
+
+# Any other env files (.env.testing, .env.production, ...)
+.env.*
+
+# ...but do keep .env.example (the "!" means "don't ignore this one")
+!.env.example
+
+# JS packages: they're installed fresh inside the image by npm ci
+node_modules
+
+# PHP packages: they're installed fresh inside the image by composer install
+vendor
+
+# Your locally built assets: they're rebuilt inside the image by npm run build
+public/build
+
+# A file that only exists while "npm run dev" is running; if copied, the page would try to load from Vite
+public/hot
+
+# The storage link from "php artisan storage:link"; links from your machine break inside a container
+public/storage
+
+# Your local log files
+storage/logs/*
+
+# Your local cached data
+storage/framework/cache/*
+
+# Your local session files
+storage/framework/sessions/*
+
+# Your local compiled Blade templates
+storage/framework/views/*
+
+# Laravel's cached config/package files: they list dev packages that won't exist in the image
+bootstrap/cache/*.php
+
+# Automated tests: not needed in a production image
+tests
+
+# Editor and tool settings
+.idea
+.vscode
+.claude
+
+# Any stray log files
+*.log
+
+# The compose file itself isn't needed inside the image
+docker-compose.yml
