@@ -1,0 +1,64 @@
+
+name: Laravel CI
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Test Laravel Application
+    runs-on: [self-hosted, Windows, X64]
+
+    env:
+      APP_ENV: testing
+      APP_KEY: ${{ secrets.CI_APP_KEY }}
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ":memory:"
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+
+    steps:
+      # 1. Download the repository code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Configure PHP
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, dom, fileinfo, pdo_sqlite, sqlite3, pdo_mysql, zip
+          coverage: none
+
+      # 3. Configure Node.js
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      # 4. Install Laravel dependencies
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction
+
+      # 5. Install frontend dependencies
+      - name: Install npm dependencies
+        run: npm ci
+
+      # 6. Compile frontend assets
+      - name: Build frontend assets
+        run: npm run build
+
+      # 7. Run Laravel tests
+      - name: Run Laravel tests
+        run: php artisan test
