@@ -1,0 +1,25 @@
+
+name: Self Hosted Runner Test
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  test-runner:
+    runs-on: [self-hosted, Windows, X64]
+
+    steps:
+      - name: Welcome
+        run: echo "Hello from GitHub Actions!"
+
+      - name: Check Windows machine
+        run: hostname
+
+      - name: Check Docker
+        run: docker --version
+
+      - name: Check Docker Compose
+        run: docker compose version
