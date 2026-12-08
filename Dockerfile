@@ -24,4 +24,8 @@ COPY --from=assets /app/public/build ./public/build
 RUN composer dump-autoload --optimize --no-dev \
  && chown -R www-data:www-data storage bootstrap/cache
 
+
 EXPOSE 80
+
+#  add migration command, routes clear, 
+#  what cmd, entrypoint, run, expose
