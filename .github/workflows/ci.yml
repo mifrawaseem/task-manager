@@ -1,5 +1,5 @@
 
-name: Laravel CI
+name: Laravel CI/CD
 
 on:
   push:
@@ -13,6 +13,7 @@ on:
   workflow_dispatch:
 
 jobs:
+  # ---------------- CI: Test the application ----------------
   test:
     name: Test Laravel Application
     runs-on: [self-hosted, Windows, X64]
@@ -28,11 +29,9 @@ jobs:
       MAIL_MAILER: array
 
     steps:
-      # 1. Download the repository code
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2. Configure PHP
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
@@ -40,25 +39,80 @@ jobs:
           extensions: mbstring, dom, fileinfo, pdo_sqlite, sqlite3, pdo_mysql, zip
           coverage: none
 
-      # 3. Configure Node.js
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
 
-      # 4. Install Laravel dependencies
       - name: Install Composer dependencies
         run: composer install --prefer-dist --no-interaction
 
-      # 5. Install frontend dependencies
       - name: Install npm dependencies
         run: npm ci
 
-      # 6. Compile frontend assets
       - name: Build frontend assets
         run: npm run build
 
-      # 7. Run Laravel tests
       - name: Run Laravel tests
         run: php artisan test
+
+  # ---------------- CD: Deploy the application ----------------
+  deploy:
+    name: Deploy Laravel Application
+    needs: test
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    runs-on: [self-hosted, Windows, X64]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy using Docker Compose
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          $sourceEnv = "C:\laragon\www\task-manager\.env"
+          $workspaceEnv = Join-Path $env:GITHUB_WORKSPACE ".env"
+          $composeFile = Join-Path $env:GITHUB_WORKSPACE "docker-compose.yml"
+
+          if (!(Test-Path $sourceEnv)) {
+              throw "Local .env file was not found."
+          }
+
+          if (!(Test-Path $composeFile)) {
+              throw "docker-compose.yml was not found in the repository."
+          }
+
+          # Copy local environment settings into the deployment workspace.
+          Copy-Item $sourceEnv $workspaceEnv -Force
+
+          try {
+              # Build the latest code and update the application container.
+              docker compose -p task-manager -f $composeFile up -d --build app
+
+              if ($LASTEXITCODE -ne 0) {
+                  throw "Docker Compose deployment failed."
+              }
+
+              # Apply pending database migrations.
+              docker compose -p task-manager -f $composeFile exec -T app php artisan migrate --force
+
+              if ($LASTEXITCODE -ne 0) {
+                  throw "Database migrations failed."
+              }
+
+              # Display the running containers.
+              docker compose -p task-manager -f $composeFile ps
+
+              if ($LASTEXITCODE -ne 0) {
+                  throw "Could not verify Docker containers."
+              }
+          }
+          finally {
+              # Remove the temporary environment file.
+              Remove-Item $workspaceEnv -Force -ErrorAction SilentlyContinue
+          }
