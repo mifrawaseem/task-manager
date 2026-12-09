@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Facades\Gate;
-use Illuminate\Http\Request;
 use App\Models\Task;
 use App\Services\TaskService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class TaskController extends Controller
 {
@@ -16,11 +16,10 @@ class TaskController extends Controller
         // Gate::authorize('view', $tasks);
 
         if ($request->user()->role === 'admin') {
-            $tasks = \App\Models\Task::all();
+            $tasks = Task::all();
         } else {
             $tasks = $request->user()->tasks()->get();
         }
-
 
         return view('tasks.index', compact('tasks'));
     }
@@ -50,6 +49,7 @@ class TaskController extends Controller
     public function edit(Task $task)
     {
         Gate::authorize('update', $task);
+
         return view('tasks.edit', compact('task'));
     }
 
@@ -71,7 +71,6 @@ class TaskController extends Controller
             ->with('success', 'Task updated successfully');
     }
 
-
     public function destroy(Task $task)
     {
         Gate::authorize('delete', $task);
@@ -83,11 +82,10 @@ class TaskController extends Controller
             ->with('success', 'Task deleted successfully!');
     }
 
-
     public function apiIndex(Request $request)
     {
         if ($request->user()->role === 'admin') {
-            return response()->json(\App\Models\Task::all());
+            return response()->json(Task::all());
         }
 
         return response()->json($request->user()->tasks()->get());

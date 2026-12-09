@@ -12,6 +12,9 @@ on:
 
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   # ---------------- CI: Test the application ----------------
   test:
@@ -37,9 +40,39 @@ jobs:
         with:
           php-version: '8.4'
           extensions: mbstring, dom, fileinfo, pdo_sqlite, sqlite3, pdo_mysql, zip
-          coverage: none
+          coverage: pcov # needed for the coverage gate below
 
-      - name: Set up Node.js
+      - name: Set up No
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      de.js
         uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -54,8 +87,19 @@ jobs:
       - name: Build frontend assets
         run: npm run build
 
-      - name: Run Laravel tests
-        run: php artisan test
+      - name: Lint (Laravel Pint)
+        run: php vendor/bin/pint --test
+
+      - name: Check migrations run on a clean database
+        shell: pwsh
+        env:
+          DB_DATABASE: ${{ github.workspace }}/database/ci.sqlite
+        run: |
+          New-Item -ItemType File -Force $env:DB_DATABASE | Out-Null
+          php artisan migrate --force
+
+      - name: Run tests with coverage (fails below 60%)
+        run: php artisan test --coverage --min=60
 
   # ---------------- CD: Deploy the application ----------------
   deploy:
@@ -116,3 +160,29 @@ jobs:
               # Remove the temporary environment file.
               Remove-Item $workspaceEnv -Force -ErrorAction SilentlyContinue
           }
+
+  # ---------------- Notify: post the result to Slack ----------------
+  notify:
+    name: Notify Slack
+    needs: [test, deploy]
+    if: always()
+    runs-on: [self-hosted, Windows, X64]
+
+    env:
+      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
+    steps:
+      - name: Send Slack message
+        if: env.SLACK_WEBHOOK_URL != ''
+        shell: pwsh
+        run: |
+          $test   = "${{ needs.test.result }}"
+          $deploy = "${{ needs.deploy.result }}"
+          $icon   = if ($test -eq 'success' -and $deploy -ne 'failure') { ':white_check_mark:' } else { ':x:' }
+          $url    = "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+          $body = @{
+            text = "$icon *${{ github.repository }}* ($env:GITHUB_REF_NAME) by ${{ github.actor }}`nTests: $test | Deploy: $deploy`n<$url|View run>"
+          } | ConvertTo-Json
+
+          Invoke-RestMethod -Uri $env:SLACK_WEBHOOK_URL -Method Post -ContentType 'application/json' -Body $body

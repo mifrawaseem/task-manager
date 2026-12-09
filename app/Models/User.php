@@ -33,7 +33,7 @@ class User extends Authenticatable
 
     public function tasks()
     {
-        return $this->hasMany(\App\Models\Task::class);
+        return $this->hasMany(Task::class);
     }
 }
 

@@ -4,7 +4,6 @@ namespace App\Policies;
 
 use App\Models\Task;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class TaskPolicy
 {
@@ -43,13 +42,11 @@ class TaskPolicy
     /**
      * Determine whether the user can delete the model.
      */
-
     public function delete(User $user, Task $task): bool
     {
         return $user->role === 'admin'
             || $task->user_id === $user->id;
     }
-
 
     /**
      * Determine whether the user can restore the model.
