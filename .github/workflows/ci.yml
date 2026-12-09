@@ -42,37 +42,7 @@ jobs:
           extensions: mbstring, dom, fileinfo, pdo_sqlite, sqlite3, pdo_mysql, zip
           coverage: pcov # needed for the coverage gate below
 
-      - name: Set up No
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      de.js
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '24'
