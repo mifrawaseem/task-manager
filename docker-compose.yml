@@ -1,7 +1,8 @@
 
 services:
   app:
-    build: .
+    # build: .
+    image: mifrawaseem2000/task-manager:latest
     ports:
       - "8000:80"
     env_file: .env
