@@ -48,6 +48,12 @@ jobs:
           node-version: '24'
           cache: npm
 
+      # .env is not in git. Laravel expects one, so use the example file.
+      # Values in the job's env: block above still take priority over it.
+      - name: Create .env from example
+        shell: pwsh
+        run: Copy-Item .env.example .env -Force
+
       - name: Install Composer dependencies
         run: composer install --prefer-dist --no-interaction
 
